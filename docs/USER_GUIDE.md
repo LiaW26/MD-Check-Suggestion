@@ -10,10 +10,10 @@ MD Check 用来在新 FPC 进入系统时做 Master Data 校验（**Step 1 – M
 | 文件 | 作用 | 可以改吗 |
 |---|---|---|
 | `run_md_check.bat` | **双击启动程序** | 不需要改 |
-| `md_check_web.html` / `md_check_web.py` / `md_check.py` | 程序本体（网页界面 / 后台 / 校验逻辑） | 不要改 |
-| `attribute_map.json` | Attribute → Name in DSBP 映射（用这个文件夹的人共用） | 在网页 ⚙ 设置里改；其他 category 见第 8 节 |
-| `USER_GUIDE.md` | 本说明（网页右上角「📖 使用说明」也能打开） | |
-| `flowchart.svg` | 完整流程图（第 6 节） | |
+| `scripts\` | 程序本体：`md_check_web.html` / `md_check_web.py` / `scripts\md_check.py`（网页界面 / 后台 / 校验逻辑） | 不要改 |
+| `config\attribute_map.json` | Attribute → Name in DSBP 映射（用这个文件夹的人共用） | 在网页 ⚙ 设置里改；其他 category 见第 8 节 |
+| `docs\USER_GUIDE.md` | 本说明（网页右上角「📖 使用说明」也能打开） | |
+| `docs\flowchart.svg` | 完整流程图（第 6 节） | |
 | `Output\` | 默认输出文件夹（第一次导出时自动创建） | 在网页 ⚙ 设置里改 |
 | `python_path.txt`（可选） | 指定用哪个 Python，见第 10 节 | 一般不需要 |
 
@@ -58,7 +58,7 @@ MD Check 用来在新 FPC 进入系统时做 Master Data 校验（**Step 1 – M
 |---|---|---|
 | ① SKU Master 文件路径 | 完整文件路径，**要包含文件名**，例如 `C:\Users\xxx\...\SKU Master.xlsx` | 点「保存」后立即重新加载；文件不存在会报错提示 |
 | ② 输出文件夹 | 文件夹路径，例如 `C:\Users\xxx\Desktop\MD Check Output` | 文件夹不存在会自动创建；「打开文件夹」可直接在资源管理器中打开 |
-| ③ Attribute → Name in DSBP 映射 | 三列 Type / Attribute / Name in DSBP，可从 Excel 直接复制粘贴 | 保存在程序文件夹的 `attribute_map.json`，用同一个文件夹的人共用；**其他 category 怎么改见第 8 节** |
+| ③ Attribute → Name in DSBP 映射 | 三列 Type / Attribute / Name in DSBP，可从 Excel 直接复制粘贴 | 保存在程序文件夹的 `config\attribute_map.json`，用同一个文件夹的人共用；**其他 category 怎么改见第 8 节** |
 
 - **复制路径的小技巧**：在文件资源管理器中，按住 **Shift** 右键文件/文件夹 →「**复制为路径**」，粘贴到输入框即可（两边的引号会自动去掉）。
 - 「恢复默认」：SKU Master 回到第 2 节的默认路径；输出文件夹回到程序文件夹下的 `Output\`。
@@ -140,7 +140,7 @@ Conversion 还会检查：PO 是否填写、PO 是否存在于 SKU Master、PO �
      - HAIRTREAT 的 CB3 是 Attribute6，按规则不改，实际从 CB1 开始；
      - SHAMPOO 的 Attribute4~7 中没有 CB1（Attribute4 是 CB2），CB3 不行时直接看其他属性；
      - CB4 是 Attribute3，不在组合里，改它不能去重，所以不会被推荐。
-   - 优先级里的属性都无法去重时，才考虑其他可改属性（取可选唯一值最多的）。优先顺序写在 `md_check.py` 的 `DSBP_PRIORITY` 中。
+   - 优先级里的属性都无法去重时，才考虑其他可改属性（取可选唯一值最多的）。优先顺序写在 `scripts\md_check.py` 的 `DSBP_PRIORITY` 中。
 4. 推荐结果会「占用」新的组合，所以本次输入的多个 NI 之间**也不会再重复**。例如 3 个完全相同的 NI，会分别推荐 3 个不同的值。
 5. 如果只改一个属性无法去重，会提示需要同时修改多个属性。
 
@@ -182,21 +182,21 @@ Conversion 还会检查：PO 是否填写、PO 是否存在于 SKU Master、PO �
 4. 点「**保存映射**」，然后重新点「运行 MD Check」，新的映射就生效了。
 5. 检查方法：运行后看 NI 卡片 / 「MD Suggestion 完整清单」里的 **Name in DSBP** 列是否正确。如果某个 SKU 提示「Attribute 映射中没有 Type = XXX，Name in DSBP 为空」，说明映射表里缺少这个 Attribute1 值，或者拼写不一致。
 
-> 映射保存在程序文件夹里的 `attribute_map.json`，**用同一个文件夹的所有人共用**。所以不同 category 请各自复制一份 `MD Check Tool` 文件夹（推荐从 GitHub Fork，见第 9.1 节），在自己那份里修改，不要改到 Hair Care 共用的那一份。
+> 映射保存在程序文件夹里的 `config\attribute_map.json`，**用同一个文件夹的所有人共用**。所以不同 category 请各自复制一份 `MD Check Tool` 文件夹（推荐从 GitHub Fork，见第 9.1 节），在自己那份里修改，不要改到 Hair Care 共用的那一份。
 
 ### 8.3 其他修改方法
-- **直接改文件**：用记事本打开 `attribute_map.json`，格式如下，每一组 `{}` 是一行映射。保存后在网页重新运行即可（不需要重启）。
+- **直接改文件**：用记事本打开 `config\attribute_map.json`，格式如下，每一组 `{}` 是一行映射。保存后在网页重新运行即可（不需要重启）。
 ```
 [
   {"Type": "SHAMPOO", "Attribute": "Attribute4", "Name in DSBP": "CB2"},
   {"Type": "SHAMPOO", "Attribute": "Attribute5", "Name in DSBP": "CB3"}
 ]
 ```
-- **恢复 Hair Care 默认映射**：删除程序文件夹里的 `attribute_map.json`，程序会自动用内置的 Hair Care 映射（上面 8.1 的表）。
-- **用 Excel 模板跑命令行时**：如果模板里有 `Attribute` sheet（Type / Attribute / Name in DSBP 三列），命令行会优先用模板里的映射；没有这个 sheet 时才用 `attribute_map.json`。
+- **恢复 Hair Care 默认映射**：删除程序文件夹里的 `config\attribute_map.json`，程序会自动用内置的 Hair Care 映射（上面 8.1 的表）。
+- **用 Excel 模板跑命令行时**：如果模板里有 `Attribute` sheet（Type / Attribute / Name in DSBP 三列），命令行会优先用模板里的映射；没有这个 sheet 时才用 `config\attribute_map.json`。
 
 ### 8.4 另外两条和 Hair Care 相关的规则（需要改程序，可请熟悉 Python 的同事帮忙）
-除了映射，`md_check.py` 里还有两处是按 Hair Care 的 Attribute1 值写的。用记事本打开 `md_check.py`，按 `Ctrl+F` 搜索下面的关键字修改；**改完后关掉黑色窗口，重新双击 `run_md_check.bat`** 才会生效。
+除了映射，`scripts\md_check.py` 里还有两处是按 Hair Care 的 Attribute1 值写的。用记事本打开 `scripts\md_check.py`，按 `Ctrl+F` 搜索下面的关键字修改；**改完后关掉黑色窗口，重新双击 `run_md_check.bat`** 才会生效。
 
 1. **哪个 Attribute 不给 MD Suggestion**（原 KNIME 规则），搜索 `def excluded_attribute`：
 ```
@@ -244,7 +244,7 @@ DSBP_PRIORITY_DEFAULT = ["CB3", "CB1", "CB4"]
 2. 解压到自己电脑上的一个文件夹，例如 `C:\Users\<你的用户名>\Desktop\MD Check Tool`。
    - 解压后如果多了一层文件夹（如 `md-check-main\`），里面有 `run_md_check.bat` 的那层就是程序文件夹。
 3. 按第 2 节准备 Python 和 SKU Master，双击 `run_md_check.bat`，在 ⚙ 设置里填自己的 SKU Master 路径。
-4. 以后有新版本：重新下载 ZIP 覆盖旧文件即可。**如果你在网页里改过映射，覆盖前先备份 `attribute_map.json`**，覆盖后再放回去。（路径设置存在 `%APPDATA%\MDCheck\config.json`，覆盖程序文件不会丢。）
+4. 以后有新版本：重新下载 ZIP 覆盖旧文件即可。**如果你在网页里改过映射，覆盖前先备份 `config\attribute_map.json`**，覆盖后再放回去。（路径设置存在 `%APPDATA%\MDCheck\config.json`，覆盖程序文件不会丢。）
 
 #### 方式 B：其他 category 要改映射 / 规则 → Fork + Clone（推荐其他 category 使用）
 Fork 会在你自己的 GitHub 账号（或你们 category 的组织）下复制一份仓库。你们的修改保存在自己那份里，不会影响 Hair Care 的原仓库，以后原仓库有更新也可以同步过来。
@@ -273,12 +273,12 @@ git config --global --add safe.directory "C:/Users/<你的用户名>/Desktop/MD 
 **第 3 步：改成自己 category 的设置**
 1. 双击 `run_md_check.bat` → ⚙ 设置 ① 填自己 category 的 SKU Master 路径。
 2. ⚙ 设置 ③ 换成自己 category 的 Name in DSBP 映射 → 保存（见第 8.2 节）。
-3. 需要的话，按第 8.4 节改 `md_check.py` 里的「不改哪个 Attribute」和「推荐优先顺序」。
+3. 需要的话，按第 8.4 节改 `scripts\md_check.py` 里的「不改哪个 Attribute」和「推荐优先顺序」。
 4. 按第 8.5 节的检查清单，用几个已知结果的 code 验证一遍。
 
 **第 4 步：把你们的修改保存到自己的 fork**（方便同 category 的同事一起用）
 ```
-git status                          # 确认只有 attribute_map.json / md_check.py 等程序文件，没有 Excel
+git status                          # 确认只有 config/attribute_map.json / scripts/md_check.py 等程序文件，没有 Excel
 git add .
 git commit -m "Fabric Care 的 DSBP 映射和推荐优先级"
 git push
@@ -303,7 +303,7 @@ git pull
 4. 第一次打开时，如果 SKU Master 不在默认位置，设置面板会自动弹出：填自己电脑上的 SKU Master 路径 → 保存；需要的话再改输出文件夹。
 5. 完成。之后每次双击 bat 就能用，设置会一直保留。
 
-**Attribute 映射**（`attribute_map.json`）跟着文件夹一起复制。如果多人共用同一个共享文件夹，任何人在网页中修改映射，其他人都会生效。
+**Attribute 映射**（`config\attribute_map.json`）跟着文件夹一起复制。如果多人共用同一个共享文件夹，任何人在网页中修改映射，其他人都会生效。
 给**其他 category** 的同事使用时，请让他们用自己的一份文件夹（推荐 9.1 方式 B），并按第 8 节修改映射，不要和 Hair Care 共用同一个文件夹。
 
 ---
@@ -323,6 +323,6 @@ git pull
 
 **命令行用法**（可选，给熟悉 Python 的同事）：
 ```
-python md_check.py --template "New Code Validation Template.xlsx"
+python scripts\md_check.py --template "New Code Validation Template.xlsx"
 ```
 TYPE 列给出 NI / Soft / Hard，PIPO sheet 的 Phase OUT / Phase IN 提供 PO；SKU Master 路径和输出文件夹沿用网页中的设置，也可以用 `--master`、`--output` 指定。

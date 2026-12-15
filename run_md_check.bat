@@ -25,7 +25,7 @@ if not defined FIRSTPY (
   echo.
   echo [MD Check] Python was not found on this computer.
   echo Please install Python ^(e.g. Miniforge / Anaconda / python.org^), then run this file again.
-  echo See USER_GUIDE.md, section "First-time setup".
+  echo See docs\USER_GUIDE.md, section "First-time setup".
   echo.
   pause
   exit /b 1
@@ -46,7 +46,7 @@ set "PY=%FIRSTPY%"
 
 :run
 echo [MD Check] Using Python: %PY%
-"%PY%" "%~dp0md_check_web.py"
+"%PY%" "%~dp0scripts\md_check_web.py"
 if errorlevel 1 pause
 exit /b 0
 

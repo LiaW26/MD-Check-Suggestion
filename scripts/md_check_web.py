@@ -1,6 +1,6 @@
 """
 MD Check 网页版: 粘贴新 FPC (NI 模板格式) -> 选择 Type / PO -> MD Check -> MD Suggestion (NI)。
-启动: 双击 run_md_check.bat (或 python md_check_web.py)，会自动打开浏览器。
+启动: 双击 run_md_check.bat (或 python scripts/md_check_web.py)，会自动打开浏览器。
 """
 from __future__ import annotations
 
@@ -156,12 +156,12 @@ document.getElementById("c").innerHTML = h;
 
 @app.get("/flowchart.svg")
 def flowchart():
-    return send_from_directory(core.SCRIPT_DIR, "flowchart.svg", mimetype="image/svg+xml")
+    return send_from_directory(core.DOCS_DIR, "flowchart.svg", mimetype="image/svg+xml")
 
 
 @app.get("/guide")
 def guide():
-    guide_file = core.SCRIPT_DIR / "USER_GUIDE.md"
+    guide_file = core.DOCS_DIR / "USER_GUIDE.md"
     text = guide_file.read_text(encoding="utf-8") if guide_file.is_file() else "# 找不到 USER_GUIDE.md"
     return GUIDE_PAGE.replace("__MD__", json.dumps(text, ensure_ascii=False).replace("</", "<\\/"))
 
@@ -173,7 +173,7 @@ def status():
         "master": master.status(),
         "output_dir": str(out), "output_exists": out.is_dir(),
         "default_master": str(core.DEFAULT_MASTER), "default_output": str(core.DEFAULT_OUTPUT),
-        "config_file": str(core.CONFIG_FILE), "program_dir": str(core.SCRIPT_DIR),
+        "config_file": str(core.CONFIG_FILE), "program_dir": str(core.PROGRAM_DIR),
         "attr_map": core.load_attr_map().to_dict("records"),
     })
 

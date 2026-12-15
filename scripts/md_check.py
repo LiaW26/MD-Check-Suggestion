@@ -18,8 +18,8 @@ Step 2 - MD Suggestion (仅 NI，逻辑与 KNIME 相同):
   按 SegValue 的优先级推荐 (SHAMPOO: CB3 > CB1；HAIRCOND/HAIRTREAT: CB3 > CB1 > CB4；都不行时再考虑其他属性)，值取同 Brand + SegValue 中最常用的。
 
 用法:
-  网页版 (推荐): 双击 run_md_check.bat，详见 USER_GUIDE.md
-  命令行: python md_check.py --template "New Code Validation Template.xlsx"
+  网页版 (推荐): 双击 run_md_check.bat，详见 docs/USER_GUIDE.md
+  命令行: python scripts/md_check.py --template "New Code Validation Template.xlsx"
           (TYPE 列给出 NI / Soft / Hard，PIPO sheet 的 Phase OUT / Phase IN 提供 PO；
            SKU Master 路径和输出文件夹默认沿用网页中的设置)
 """
@@ -50,13 +50,15 @@ DESC_SIMILARITY_MIN = 0.6
 TYPE_LABELS = {"NI": "NI", "SC": "Soft Conversion", "HC": "Hard Conversion"}
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+PROGRAM_DIR = SCRIPT_DIR.parent  # repo root: scripts/, config/, docs/, Output/
+DOCS_DIR = PROGRAM_DIR / "docs"
 CONFIG_FILE = Path(os.environ.get("APPDATA") or Path.home()) / "MDCheck" / "config.json"  # per user
-ATTR_MAP_FILE = SCRIPT_DIR / "attribute_map.json"
+ATTR_MAP_FILE = PROGRAM_DIR / "config" / "attribute_map.json"
 DEFAULT_MASTER = (
     Path.home() / "Procter and Gamble" / "GC Hair Care - Documents" / "01 DataBase"
     / "1. Master Data" / "SKU Master.xlsx"
 )
-DEFAULT_OUTPUT = SCRIPT_DIR / "Output"
+DEFAULT_OUTPUT = PROGRAM_DIR / "Output"
 OUTPUT_COLUMNS = ["FPC", "Description", "Brand", "SegValue", "Attribute",
                   "Name in DSBP", "Current Value", "Change TO"]
 # Column order of the NI sheet. Pasted rows without a header start at FPC (no TYPE); an optional extra
