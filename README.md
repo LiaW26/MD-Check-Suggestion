@@ -12,6 +12,8 @@
 详细说明见 [USER_GUIDE.md](USER_GUIDE.md)，包括数据准备、校验规则、推荐逻辑，以及其他 category 如何修改 Name in DSBP 映射。
 
 ## 其他 category 如何复制到本地使用
+原仓库：https://github.com/LiaW26/MD-Check-Suggestion
+
 | 需求 | 做法 |
 |---|---|
 | 只使用，不改规则 | 本页绿色按钮 **Code → Download ZIP**，解压后双击 `run_md_check.bat` |

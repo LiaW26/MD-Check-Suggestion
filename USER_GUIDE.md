@@ -235,7 +235,7 @@ DSBP_PRIORITY_DEFAULT = ["CB3", "CB1", "CB4"]
 | **9.1 从 GitHub 获取（推荐）** | 其他 category 的 planner；想以后方便拿到更新、或者要改映射/规则的人 |
 | 9.2 直接复制文件夹 | 同一个 category、只是使用不改规则的同事 |
 
-> 仓库地址：`https://github.com/<组织或用户名>/md-check`（以实际地址为准）。如果是 Private 仓库，需要仓库管理员先在 **Settings → Collaborators**（或组织的 Team）里给你权限，否则打开会显示 404。
+> 仓库地址：https://github.com/LiaW26/MD-Check-Suggestion。如果是 Private 仓库，需要仓库管理员先在 **Settings → Collaborators**（或组织的 Team）里给你权限，否则打开会显示 404。
 
 ### 9.1 从 GitHub 获取
 
