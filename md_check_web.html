@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MD Check</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #fff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+    --primary: #2563eb; --primary-d: #1d4ed8; --primary-l: #eff6ff;
+    --ok: #059669; --ok-l: #ecfdf5; --warn: #d97706; --warn-l: #fffbeb; --bad: #dc2626; --bad-l: #fef2f2;
+    --ni: #2563eb; --ni-l: #eff6ff; --sc: #7c3aed; --sc-l: #f5f3ff; --hc: #ea580c; --hc-l: #fff7ed;
+    --radius: 14px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.06);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; }
+  header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 14px 28px;
+    background: rgba(255,255,255,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  header h1 { font-size: 17px; margin: 0; } header .sub { color: var(--muted); font-size: 12px; }
+  .spacer { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: #fff; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .pill.ok .dot { background: var(--ok); } .pill.loading .dot { background: var(--warn); animation: pulse 1s infinite; } .pill.err .dot { background: var(--bad); }
+  @keyframes pulse { 50% { opacity: .3; } }
+  main { max-width: 1320px; margin: 0 auto; padding: 24px 28px 60px; }
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); padding: 20px 22px; margin-bottom: 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .step { width: 22px; height: 22px; border-radius: 50%; background: var(--primary-l); color: var(--primary); font-size: 12px; display: grid; place-items: center; font-weight: 700; }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; line-height: 1.6; }
+  textarea { width: 100%; min-height: 130px; resize: vertical; border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 12px;
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; background: #fafbff; outline: none; white-space: pre; }
+  textarea:focus { border-color: var(--primary); border-style: solid; background: #fff; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text); padding: 7px 13px; border-radius: 9px; cursor: pointer; transition: .15s; white-space: nowrap; }
+  button:hover { background: #f3f4f6; }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; padding: 9px 20px; }
+  button.primary:hover { background: var(--primary-d); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.t-ni { color: var(--ni); border-color: #bfdbfe; } button.t-sc { color: var(--sc); border-color: #ddd6fe; } button.t-hc { color: var(--hc); border-color: #fed7aa; }
+  .kbd { font-size: 11px; opacity: .75; margin-left: 6px; }
+  .status-line { color: var(--muted); font-size: 12.5px; }
+  .warn-box, .bad-box, .ok-box { border-radius: 10px; padding: 9px 12px; font-size: 12.5px; margin-top: 10px; }
+  .warn-box { background: var(--warn-l); color: #92400e; border: 1px solid #fde68a; }
+  .bad-box { background: var(--bad-l); color: #991b1b; border: 1px solid #fecaca; }
+  .ok-box { background: var(--ok-l); color: #065f46; border: 1px solid #a7f3d0; }
+  .tbl-wrap { overflow: auto; max-height: 560px; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { position: sticky; top: 0; background: #f8fafc; font-weight: 600; color: #475569; z-index: 1; }
+  tr:hover td { background: #f8fafc; }
+  td.empty { background: var(--bad-l) !important; }
+  tr.need td { background: #fffbeb; }
+  tr.sel td { background: #eef4ff !important; }
+  td select, td input[type=text] { font: inherit; font-size: 12.5px; border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; background: #fff; outline: none; }
+  td input[type=text] { width: 120px; font-family: "Cascadia Mono", Consolas, monospace; }
+  td input[type=text]:disabled { background: #f3f4f6; color: #9ca3af; }
+  td select:focus, td input:focus { border-color: var(--primary); }
+  select.type-NI { color: var(--ni); background: var(--ni-l); font-weight: 600; } select.type-SC { color: var(--sc); background: var(--sc-l); font-weight: 600; }
+  select.type-HC { color: var(--hc); background: var(--hc-l); font-weight: 600; } select.type- { color: var(--warn); background: var(--warn-l); }
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .stat .n { font-size: 24px; font-weight: 700; } .stat .l { color: var(--muted); font-size: 12.5px; }
+  .stat.ok .n { color: var(--ok); } .stat.bad .n { color: var(--bad); } .stat.warn .n { color: var(--warn); }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs { display: inline-flex; background: #eef2f7; padding: 4px; border-radius: 10px; }
+  .tabs button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; }
+  .tabs button.active { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-weight: 600; }
+  input[type=search], .toolbar select { font: inherit; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; background: #fff; outline: none; }
+  input[type=search] { flex: 1 1 160px; min-width: 140px; max-width: 240px; }
+  .badge { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; font-weight: 500; white-space: nowrap; }
+  .badge.ok { background: var(--ok-l); color: var(--ok); } .badge.bad { background: var(--bad-l); color: var(--bad); } .badge.warn { background: var(--warn-l); color: var(--warn); }
+  .badge.NI { background: var(--ni-l); color: var(--ni); } .badge.SC { background: var(--sc-l); color: var(--sc); } .badge.HC { background: var(--hc-l); color: var(--hc); }
+  .status { font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 8px; }
+  .status.PASS { background: var(--ok); color: #fff; } .status.WARN { background: #f59e0b; color: #fff; } .status.FAIL { background: var(--bad); color: #fff; }
+  .sku { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden; }
+  .sku.FAIL { border-left: 4px solid var(--bad); } .sku.WARN { border-left: 4px solid #f59e0b; } .sku.PASS { border-left: 4px solid var(--ok); }
+  .sku-head { display: flex; align-items: center; gap: 10px; padding: 13px 18px; flex-wrap: wrap; cursor: pointer; }
+  .sku-head .fpc { font-weight: 700; font-size: 15px; } .sku-head .desc { color: var(--muted); }
+  .sku-body { padding: 4px 18px 16px; border-top: 1px solid var(--line); }
+  .collapsed .sku-body { display: none; }
+  .checks { display: grid; grid-template-columns: 22px 150px 1fr; gap: 6px 8px; padding: 10px 0 4px; font-size: 13px; align-items: start; }
+  .checks .ic { font-weight: 700; text-align: center; } .checks .it { font-weight: 600; }
+  .lv-fail .ic, .lv-fail.it { color: var(--bad); } .lv-warn .ic { color: var(--warn); } .lv-pass .ic { color: var(--ok); } .lv-info .ic { color: var(--muted); }
+  .checks .dim { color: var(--muted); }
+  .sec-title { font-weight: 700; font-size: 13px; margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .chg td.arrow { color: var(--muted); } .chg td.to { font-weight: 700; color: var(--primary-d); }
+  .chg tr.opt td { color: var(--muted); } .chg tr.opt td.to { font-weight: 500; color: var(--muted); }
+  .attr { display: grid; grid-template-columns: 160px 140px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: start; }
+  .attr:last-child { border-bottom: 0; }
+  .attr .name b { display: block; font-size: 13.5px; } .attr .name span { color: var(--muted); font-size: 12px; }
+  .cur { display: inline-block; padding: 4px 10px; border-radius: 8px; background: #1f2937; color: #fff; font-size: 12px; }
+  .cur.blank { background: #e5e7eb; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 4px 10px; border-radius: 8px; background: var(--primary-l); color: var(--primary-d); font-size: 12px; cursor: pointer; border: 1px solid #dbeafe; user-select: none; }
+  .chip:hover { background: #dbeafe; } .chip.more { background: #fff; color: var(--muted); border-style: dashed; }
+  .chip.dupv { background: #f8fafc; color: #94a3b8; border-color: #e5e7eb; text-decoration: line-through; }
+  .chip.best { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 700; }
+  .rec-box { border: 1px solid #a7f3d0; background: var(--ok-l); border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+  .rec-box.none { border-color: #fecaca; background: var(--bad-l); }
+  .rec-main { font-size: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rec-main .big { font-size: 15px; font-weight: 700; }
+  .rec-attrs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; }
+  .rec-attrs span { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; }
+  .rec-attrs span.top { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .legend { font-size: 12px; color: var(--muted); display: flex; gap: 12px; align-items: center; margin: 6px 0 2px; flex-wrap: wrap; }
+  .legend .chip { cursor: default; }
+  tr.opt td { color: var(--muted); }
+  .drawer .bad-box, .drawer .warn-box { margin-top: 12px; }
+  .attr.excluded { opacity: .55; } .attr.excluded .chips { color: var(--muted); font-size: 12.5px; font-style: italic; }
+  .count { font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .sugg-box { background: #fafbff; border: 1px solid #e0e7ff; border-radius: 10px; padding: 2px 14px; }
+  .linkbtn { border: 0; background: none; color: var(--primary); padding: 0; font-size: 12.5px; cursor: pointer; }
+  .empty-state { text-align: center; color: var(--muted); padding: 40px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 6px 11px; } .seg button.active { background: #1f2937; color: #fff; }
+  .panel { border: 1px solid var(--line); background: #f8fafc; border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .drawer-bg { position: fixed; inset: 0; background: rgba(15,23,42,.35); z-index: 40; display: none; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 520px; max-width: 95vw; background: #fff; z-index: 41; padding: 24px; overflow: auto;
+    transform: translateX(100%); transition: transform .25s; box-shadow: -8px 0 30px rgba(0,0,0,.1); }
+  .drawer.open { transform: none; } .drawer-bg.open { display: block; }
+  .drawer h3 { margin: 0 0 4px; font-size: 16px; } .drawer label { font-weight: 600; font-size: 13px; display: block; margin: 18px 0 6px; }
+  .drawer input[type=text] { width: 100%; font: inherit; font-size: 12.5px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #111827; color: #fff; padding: 10px 18px;
+    border-radius: 10px; font-size: 13px; opacity: 0; transition: .25s; z-index: 50; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MD</div>
+  <div><h1>MD Check</h1><div class="sub">新 FPC 校验（NI / Soft Conversion / Hard Conversion）→ NI MD Suggestion</div></div>
+  <div class="spacer"></div>
+  <span id="masterPill" class="pill"><span class="dot"></span><span id="masterText">正在连接…</span></span>
+  <a href="/guide" target="_blank"><button>📖 使用说明</button></a>
+  <button id="btnSettings">⚙ 设置</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2><span class="step">1</span>粘贴新 FPC 数据</h2>
+    <p class="hint">在 Excel 的 NI 模板中选中多行 → Ctrl+C → 在下面 Ctrl+V。<br>
+      <b>不带表头</b>：不用复制 TYPE 列，从 <b>FPC</b> 列开始连续复制到 <b>SU Factor</b> 列（列顺序与 NI 模板一致），Type 在下一步选择。<br>
+      <b>带表头</b>：连同表头一起复制即可，列顺序不限。Conversion 的 PO code 可以在下一步批量填（或放在表头为 <b>PO</b> 的列）。</p>
+    <textarea id="input" spellcheck="false" placeholder="83960514	PTN CON 3MM TDC CN LOCAL(180X3+40X2)MLX6	1001014712	HAIRCARE	PANTENE	HAIRCOND	MIX	REGCOND	RINSEOFF	...	CS	1.4469
+（从 FPC 列复制到 SU Factor 列，不需要 TYPE 列）"></textarea>
+    <div class="row" style="margin-top:10px">
+      <span id="parseInfo" class="status-line">等待粘贴…</span>
+      <div class="spacer"></div>
+      <button id="btnClear">清空</button>
+    </div>
+    <div id="parseWarn"></div>
+  </section>
+
+  <section class="card hidden" id="stepAssign">
+    <h2><span class="step">2</span>确认 Type 和 PO code</h2>
+    <p class="hint">勾选多行后点击按钮批量设置 Type（不勾选则应用到全部行）。Soft / Hard Conversion 需要填写 PO code。</p>
+    <div class="row">
+      <span id="selInfo" class="status-line">未勾选</span>
+      <span class="status-line">批量设为：</span>
+      <button class="t-ni" data-set="NI">NI</button>
+      <button class="t-sc" data-set="SC">Soft Conversion</button>
+      <button class="t-hc" data-set="HC">Hard Conversion</button>
+      <button id="btnPipo">📋 批量填 PO / PI</button>
+      <div class="spacer"></div>
+      <span id="typeCount" class="status-line"></span>
+    </div>
+    <div id="pipoPanel" class="panel hidden">
+      <div class="hint" style="margin-bottom:6px">每行一对，<b>左边 PO、右边 PI</b>，中间用空格或 Tab 隔开（可以直接从 Excel 复制两列），换行就是下一对；不需要表头。按 PI = FPC 自动填入 PO。</div>
+      <textarea id="pipoText" style="min-height:90px" placeholder="83940745 99000003
+82222564 99000004"></textarea>
+      <div id="pipoMsg"></div>
+      <div class="row" style="margin-top:8px">
+        <label class="status-line"><input type="checkbox" id="pipoSetType" checked> 填入 PO 后，未选 Type / NI 的行自动设为</label>
+        <select id="pipoType"><option value="SC">Soft Conversion</option><option value="HC">Hard Conversion</option></select>
+        <div class="spacer"></div><button id="btnPipoApply" class="primary">应用</button>
+      </div>
+    </div>
+    <div class="tbl-wrap" id="assignWrap" style="max-height:420px"></div>
+    <div class="row" style="margin-top:14px">
+      <span id="assignWarn" class="status-line"></span>
+      <div class="spacer"></div>
+      <button id="btnRun" class="primary">运行 MD Check<span class="kbd">Ctrl+Enter</span></button>
+    </div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="stats">
+      <div class="stat"><div class="n" id="sTotal">0</div><div class="l">FPC 数</div></div>
+      <div class="stat ok"><div class="n" id="sPass">0</div><div class="l">PASS</div></div>
+      <div class="stat warn"><div class="n" id="sWarn">0</div><div class="l">WARN（需确认）</div></div>
+      <div class="stat bad"><div class="n" id="sFail">0</div><div class="l">FAIL</div></div>
+      <div class="stat"><div class="n" id="sChg">0</div><div class="l">PI 需修改项（Conversion）</div></div>
+      <div class="stat"><div class="n" id="sFix">0</div><div class="l">NI 批次内组合重复</div></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="tabs">
+          <button data-tab="check" class="active">MD Check 结果</button>
+          <button data-tab="changes">PI 修改清单 <span id="cChg" class="count"></span></button>
+          <button data-tab="rec">NI 推荐修改 <span id="cRec" class="count"></span></button>
+          <button data-tab="sugg">MD Suggestion 完整清单 <span id="cSugg" class="count"></span></button>
+        </div>
+        <div class="seg" id="fStatus">
+          <button data-s="" class="active">全部</button><button data-s="FAIL">FAIL</button><button data-s="WARN">WARN</button><button data-s="PASS">PASS</button>
+        </div>
+        <select id="fType"><option value="">全部 Type</option><option value="NI">NI</option><option value="SC">Soft</option><option value="HC">Hard</option></select>
+        <input type="search" id="search" placeholder="搜索 FPC / 描述 / 值…">
+        <div class="spacer"></div>
+        <button id="btnExpand">展开/收起</button>
+        <button id="btnCopy">📋 复制</button>
+        <label class="status-line" title="导出后自动用 Excel 打开"><input type="checkbox" id="openAfter"> 导出后打开</label>
+        <button id="btnExport" class="primary">⬇ 导出 Excel</button>
+      </div>
+      <div id="exportInfo"></div>
+      <div id="runWarn"></div>
+      <div id="viewCheck"></div>
+      <div id="viewChanges" class="hidden"></div>
+      <div id="viewRec" class="hidden"></div>
+      <div id="viewSugg" class="hidden"></div>
+    </div>
+  </section>
+</main>
+
+<div id="drawerBg" class="drawer-bg"></div>
+<aside id="drawer" class="drawer">
+  <div class="row"><h3>设置</h3><div class="spacer"></div><button id="btnCloseDrawer">✕</button></div>
+  <p class="hint">路径设置保存在本机当前用户下（<span id="cfgFile" class="mono"></span>），每位 planner 各自设置，互不影响。<br>
+    小技巧：在文件资源管理器中按住 Shift 右键文件/文件夹 →「复制为路径」，再粘贴到下面（引号会自动去掉）。</p>
+  <div id="firstUse"></div>
+  <label>① SKU Master 文件路径（MD Check 的参照数据，需包含文件名 .xlsx）</label>
+  <input type="text" id="masterPath" spellcheck="false">
+  <div class="row" style="margin-top:8px"><button id="btnSavePath" class="primary">保存</button><button id="btnReload">重新加载</button><button id="btnDefMaster">恢复默认</button></div>
+  <div id="masterDetail" class="status-line" style="margin-top:8px"></div>
+  <label>② 输出文件夹（导出的 Excel 保存在这里）</label>
+  <input type="text" id="outputDir" spellcheck="false">
+  <div class="row" style="margin-top:8px"><button id="btnSaveOut" class="primary">保存</button><button id="btnOpenOut">打开文件夹</button><button id="btnDefOut">恢复默认</button></div>
+  <div id="outDetail" class="status-line" style="margin-top:8px"></div>
+  <label>③ Attribute → Name in DSBP 映射（保存在程序文件夹，用同一文件夹的人共用；其他 category 的改法见 <a href="/guide" target="_blank">使用说明</a> 第 8 节）</label>
+  <p class="hint" style="margin:0 0 6px">三列：Type（= SKU 的 Attribute1，如 SHAMPOO）/ Attribute / Name in DSBP（Tab 分隔，可以直接从 Excel 复制粘贴）。<b>保存时整张表覆盖。</b></p>
+  <textarea id="attrMap" style="min-height:300px"></textarea>
+  <div class="row" style="margin-top:8px"><button id="btnSaveMap" class="primary">保存映射</button></div>
+</aside>
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPES = { NI: "NI", SC: "Soft Conversion", HC: "Hard Conversion" };
+const CHIP_LIMIT = 30;
+const LV_ICON = { fail: "✗", warn: "!", pass: "✓", info: "i" };
+const LV_ORDER = { fail: 0, warn: 1, info: 2, pass: 3 };
+let rows = [];                 // parsed input rows
+let assign = JSON.parse(localStorage.getItem("mdcheck_assign") || "{}");  // key -> {type, po}
+let selected = new Set();
+let state = { data: null, tab: "check", status: "", open: new Set(), chips: new Set(), sugg: new Set() };
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400); }
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).error || m; } catch {} throw new Error(m); }
+  return r;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+}
+const tsv = (cols, data) => [cols.join("\t"), ...data.map(r => cols.map(c => String(r[c] ?? "").replace(/[\t\r\n]+/g, " ")).join("\t"))].join("\n");
+const keyOf = (r, i) => r.FPC || `#${i}`;
+const saveAssign = () => localStorage.setItem("mdcheck_assign", JSON.stringify(assign));
+
+/* ---------- SKU Master status & settings ---------- */
+let firstCheckDone = false;
+async function refreshStatus() {
+  try {
+    const s = await (await api("/api/status")).json();
+    const m = s.master, pill = $("#masterPill");
+    const err = m.error || (!m.exists ? `找不到 SKU Master: ${m.path}` : "");
+    pill.className = "pill " + (err ? "err" : m.rows ? "ok" : "loading");
+    $("#masterText").textContent = err ? "SKU Master 未就绪 · 点击设置" : m.rows ? `SKU Master · ${m.rows.toLocaleString()} 行 · 文件 ${m.file_time}` : "正在加载 SKU Master…";
+    pill.title = err || m.path;
+    $("#cfgFile").textContent = s.config_file;
+    if (document.activeElement !== $("#masterPath")) $("#masterPath").value = m.path;
+    if (document.activeElement !== $("#outputDir")) $("#outputDir").value = s.output_dir;
+    $("#masterDetail").innerHTML = err ? `<span style="color:var(--bad)">❌ ${esc(err)}</span>` : m.rows ? `✓ 已加载 ${m.rows} 行（文件更新时间 ${m.file_time}，加载于 ${m.loaded_at}）。文件更新后会自动重新加载。` : "加载中…";
+    $("#outDetail").innerHTML = s.output_exists ? "✓ 文件夹存在" : `<span style="color:var(--warn)">文件夹还不存在，第一次导出时会自动创建</span>`;
+    $("#btnDefMaster").title = "默认：" + s.default_master; $("#btnDefOut").title = "默认：" + s.default_output;
+    $("#firstUse").innerHTML = err ? `<div class="bad-box">第一次使用？请先在 ① 填写你电脑上 SKU Master.xlsx 的完整路径并点击保存。</div>` : "";
+    if (!$("#attrMap")._dirty) $("#attrMap").value = "Type\tAttribute\tName in DSBP\n" + s.attr_map.map(r => [r.Type, r.Attribute, r["Name in DSBP"]].join("\t")).join("\n");
+    if (err && !firstCheckDone) openDrawer(true);
+    firstCheckDone = true;
+    if (!m.rows && !err) setTimeout(refreshStatus, 1500);
+  } catch { $("#masterText").textContent = "无法连接程序（黑色窗口是否已关闭？请重新双击 run_md_check.bat）"; $("#masterPill").className = "pill err"; }
+}
+$("#masterPill").onclick = () => { refreshStatus(); openDrawer(true); };
+$("#masterPill").style.cursor = "pointer";
+
+/* ---------- Step 1: paste ---------- */
+let previewTimer;
+$("#input").addEventListener("input", () => { localStorage.setItem("mdcheck_input", $("#input").value); clearTimeout(previewTimer); previewTimer = setTimeout(preview, 250); });
+async function preview() {
+  const text = $("#input").value;
+  $("#parseWarn").innerHTML = "";
+  if (!text.trim()) { rows = []; $("#parseInfo").textContent = "等待粘贴…"; $("#stepAssign").classList.add("hidden"); return; }
+  try {
+    const p = await (await api("/api/preview", { text })).json();
+    rows = p.rows;
+    rows.forEach((r, i) => {
+      const k = keyOf(r, i);
+      if (!assign[k]) assign[k] = { type: r.TYPE || "", po: r.PO || "" };
+      else if (!assign[k].po && r.PO) assign[k].po = r.PO;
+    });
+    saveAssign();
+    selected = new Set([...selected].filter(i => i < rows.length));
+    $("#parseInfo").innerHTML = `识别到 <b>${rows.length}</b> 行 · ${p.has_header ? "含表头" : p.with_type ? "无表头（检测到首列为 TYPE，按含 TYPE 的旧格式识别）" : "无表头（按 NI 模板从 FPC 列开始的列顺序识别）"}`;
+    $("#parseWarn").innerHTML = p.warnings.map(w => `<div class="warn-box">⚠ ${esc(w)}</div>`).join("");
+    $("#stepAssign").classList.toggle("hidden", !rows.length);
+    renderAssign();
+  } catch (e) { $("#parseInfo").textContent = "解析失败：" + e.message; }
+}
+$("#btnClear").onclick = () => {
+  $("#input").value = ""; localStorage.removeItem("mdcheck_input"); assign = {}; saveAssign(); selected.clear();
+  preview(); $("#results").classList.add("hidden"); $("#input").focus();
+};
+
+/* ---------- Step 2: Type & PO ---------- */
+function renderAssign() {
+  const cnt = { NI: 0, SC: 0, HC: 0, "": 0 };
+  const body = rows.map((r, i) => {
+    const a = assign[keyOf(r, i)]; cnt[a.type]++;
+    const conv = a.type === "SC" || a.type === "HC";
+    const need = !a.type || (conv && !a.po);
+    return `<tr class="${selected.has(i) ? "sel" : need ? "need" : ""}" data-i="${i}">
+      <td><input type="checkbox" class="rowchk" ${selected.has(i) ? "checked" : ""}></td><td>${i + 1}</td>
+      <td><select class="typesel type-${a.type}"><option value="">— 请选择 —</option>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${a.type === k ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+      <td class="mono ${r.FPC ? "" : "empty"}">${esc(r.FPC)}</td><td>${esc(r.Description)}</td><td>${esc(r.Brand)}</td><td>${esc(r.Attribute1)}</td>
+      <td class="mono">${esc(r.DFUKey)}</td><td class="mono">${esc(r["GTIN IT"])}</td>
+      <td><input type="text" class="poinp" value="${esc(a.po)}" placeholder="${conv ? "填写 PO code" : "—"}" ${conv ? "" : "disabled"}></td></tr>`;
+  }).join("");
+  $("#assignWrap").innerHTML = `<table><thead><tr><th><input type="checkbox" id="chkAll" ${selected.size && selected.size === rows.length ? "checked" : ""}></th><th>#</th><th>Type</th><th>FPC</th><th>Description</th><th>Brand</th><th>Attribute1</th><th>DFUKey</th><th>GTIN IT</th><th>PO code</th></tr></thead><tbody>${body}</tbody></table>`;
+  $("#typeCount").innerHTML = `<span class="badge NI">NI ${cnt.NI}</span> <span class="badge SC">Soft ${cnt.SC}</span> <span class="badge HC">Hard ${cnt.HC}</span>` + (cnt[""] ? ` <span class="badge warn">未选 ${cnt[""]}</span>` : "");
+  $("#selInfo").textContent = selected.size ? `已勾选 ${selected.size} 行` : "未勾选（批量操作将应用到全部行）";
+  const missingPo = rows.filter((r, i) => { const a = assign[keyOf(r, i)]; return (a.type === "SC" || a.type === "HC") && !a.po; }).length;
+  $("#assignWarn").innerHTML = [cnt[""] ? `<span style="color:var(--warn)">${cnt[""]} 行未选择 Type</span>` : "", missingPo ? `<span style="color:var(--warn)">${missingPo} 行 Conversion 缺少 PO</span>` : ""].filter(Boolean).join(" · ");
+}
+$("#assignWrap").addEventListener("change", e => {
+  if (e.target.id === "chkAll") { selected = e.target.checked ? new Set(rows.map((r, i) => i)) : new Set(); return renderAssign(); }
+  const tr = e.target.closest("tr[data-i]"); if (!tr) return;
+  const i = +tr.dataset.i, a = assign[keyOf(rows[i], i)];
+  if (e.target.classList.contains("rowchk")) { e.target.checked ? selected.add(i) : selected.delete(i); }
+  if (e.target.classList.contains("typesel")) a.type = e.target.value;
+  if (e.target.classList.contains("poinp")) a.po = e.target.value.trim();
+  saveAssign(); renderAssign();
+});
+let lastClicked = null;  // shift-click range select
+$("#assignWrap").addEventListener("click", e => {
+  if (!e.target.classList.contains("rowchk")) return;
+  const i = +e.target.closest("tr").dataset.i;
+  if (e.shiftKey && lastClicked !== null) { const [a, b] = [Math.min(lastClicked, i), Math.max(lastClicked, i)]; for (let k = a; k <= b; k++) selected.add(k); setTimeout(renderAssign); }
+  lastClicked = i;
+});
+$$("[data-set]").forEach(b => b.onclick = () => {
+  const idx = selected.size ? [...selected] : rows.map((r, i) => i);
+  idx.forEach(i => assign[keyOf(rows[i], i)].type = b.dataset.set);
+  saveAssign(); renderAssign(); toast(`${idx.length} 行设为 ${TYPES[b.dataset.set]}`);
+});
+$("#btnPipo").onclick = () => $("#pipoPanel").classList.toggle("hidden");
+$("#btnPipoApply").onclick = () => {
+  const pairs = [], bad = [];
+  $("#pipoText").value.split(/\r?\n/).forEach((l, k) => {
+    const t = l.trim().split(/\s+/).filter(Boolean);
+    if (!t.length) return;
+    if (t.length === 2) pairs.push({ po: t[0], pi: t[1], line: k + 1 });
+    else bad.push(`第 ${k + 1} 行：${t.length === 1 ? "只有 1 个 code" : `有 ${t.length} 个 code`}（${esc(l.trim())}）`);
+  });
+  const map = {}, dupPi = new Set();
+  pairs.forEach(p => { if (map[p.pi] && map[p.pi] !== p.po) dupPi.add(p.pi); map[p.pi] = p.po; });
+  const fpcs = new Set(rows.map(r => r.FPC));
+  const notFound = pairs.filter(p => !fpcs.has(p.pi)).map(p => p.pi);
+  let n = 0;
+  rows.forEach((r, i) => {
+    const a = assign[keyOf(r, i)];
+    if (map[r.FPC] && !dupPi.has(r.FPC)) { a.po = map[r.FPC]; n++; if ($("#pipoSetType").checked && (!a.type || a.type === "NI")) a.type = $("#pipoType").value; }
+  });
+  saveAssign(); renderAssign();
+  const msgs = [];
+  if (bad.length) msgs.push(`已跳过格式不对的行（每行只能有一对 PO PI）：<br>${bad.join("<br>")}`);
+  if (dupPi.size) msgs.push(`同一个 PI 对应了不同的 PO，未填入：${[...dupPi].map(esc).join(", ")}`);
+  if (notFound.length) msgs.push(`这些 PI 不在上面粘贴的 FPC 中：${notFound.map(esc).join(", ")}`);
+  $("#pipoMsg").innerHTML = msgs.map(m => `<div class="warn-box">⚠ ${m}</div>`).join("");
+  toast(`已为 ${n} 行填入 PO` + (msgs.length ? "，有部分行需要检查" : ""));
+};
+
+/* ---------- Run ---------- */
+const payload = () => ({ text: $("#input").value, assign: rows.map((r, i) => assign[keyOf(r, i)]) });
+async function run() {
+  if (!rows.length) { toast("请先粘贴数据"); return; }
+  const btn = $("#btnRun"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>检查中…';
+  try {
+    state.data = await (await api("/api/run", payload())).json();
+    state.open = new Set(state.data.rows.filter(r => r.status !== "PASS").map(r => r.i));
+    state.sugg = new Set();
+    renderResults();
+    $("#results").classList.remove("hidden");
+    $("#results").scrollIntoView({ behavior: "smooth" });
+    toast(`完成，用时 ${state.data.stats.seconds}s`);
+    refreshStatus();
+  } catch (e) { toast("出错：" + e.message); }
+  finally { btn.disabled = false; btn.innerHTML = '运行 MD Check<span class="kbd">Ctrl+Enter</span>'; }
+}
+$("#btnRun").onclick = run;
+document.addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") run(); });
+
+function renderResults() {
+  const s = state.data.stats;
+  $("#sTotal").textContent = s.total; $("#sPass").textContent = s.PASS; $("#sWarn").textContent = s.WARN; $("#sFail").textContent = s.FAIL;
+  $("#sChg").textContent = s.changes; $("#sFix").textContent = s.combo_fix;
+  $("#cChg").textContent = `(${state.data.changes.length})`; $("#cRec").textContent = `(${state.data.recommended.length})`; $("#cSugg").textContent = `(${s.suggestions})`;
+  $("#runWarn").innerHTML = state.data.warnings.map(w => `<div class="warn-box" style="margin:0 0 12px">⚠ ${esc(w)}</div>`).join("");
+  renderView();
+}
+
+const q = () => $("#search").value.trim().toLowerCase();
+const has = (obj, s) => !s || JSON.stringify(obj).toLowerCase().includes(s);
+function visibleRows() {
+  const s = q(), ft = $("#fType").value;
+  return state.data.rows.filter(r => (!state.status || r.status === state.status) && (!ft || r.type === ft) && has([r.fpc, r.description, r.brand, r.po], s));
+}
+function rowByFpc() { return Object.fromEntries(state.data.rows.map(r => [r.fpc, r])); }
+
+function renderView() {
+  ["check", "changes", "rec", "sugg"].forEach(t => $("#view" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", state.tab !== t));
+  $("#btnExpand").classList.toggle("hidden", state.tab !== "check");
+  if (state.tab === "check") renderCheck();
+  if (state.tab === "changes") renderChanges();
+  if (state.tab === "rec") renderRec();
+  if (state.tab === "sugg") renderSugg();
+}
+
+function renderCheck() {
+  const html = visibleRows().map(r => {
+    const open = state.open.has(r.i);
+    const checks = [...r.checks].sort((a, b) => LV_ORDER[a.level] - LV_ORDER[b.level]).map(c =>
+      `<div class="ic lv-${c.level}">${LV_ICON[c.level]}</div><div class="it lv-${c.level}">${esc(c.item)}</div><div class="${c.level === "pass" || c.level === "info" ? "dim" : ""}">${esc(c.detail)}</div>`).join("");
+    let body = `<div class="checks">${checks}</div>`;
+    const req = r.changes.filter(c => c.required), opt = r.changes.filter(c => !c.required);
+    if (r.changes.length) {
+      body += `<div class="sec-title">${req.length ? `PI 需要修改（跟随 PO ${esc(r.po)}）<span class="badge bad">${req.length} 项</span>` : "与 PO 的差异（仅供参考）"}</div>
+        <div class="tbl-wrap chg" style="margin-top:0"><table><thead><tr><th>Field</th><th>Name in DSBP</th><th>PI 当前值</th><th></th><th>改为（PO 值）</th><th>说明</th></tr></thead><tbody>` +
+        [...req, ...opt].map(c => `<tr class="${c.required ? "" : "opt"}"><td><b>${esc(c.field)}</b></td><td>${esc(c.dsbp || "—")}</td><td class="mono">${esc(c.current || "(空)")}</td><td class="arrow">→</td><td class="mono to">${esc(c.target || "(空)")}</td><td>${c.required ? "必须修改" : esc(c.note)}</td></tr>`).join("") +
+        `</tbody></table></div>`;
+    }
+    if (r.rec) {
+      const rec = r.rec, b = rec.best;
+      const PRI = rec.priority || [], pri = x => { const k = PRI.indexOf((x.dsbp || "").toUpperCase()); return k < 0 ? 99 : k; };
+      const ranks = rec.attrs.filter(x => !x.excluded).sort((x, y) => pri(x) - pri(y) || y.unique_values.length - x.unique_values.length);
+      const attrStats = `<div class="rec-attrs">各属性单独修改后能去重的可选值数（按推荐优先级 ${esc(PRI.join(" → "))} 排列）：${ranks.map(x => `<span class="${b && x.attr === b.attr ? "top" : ""}">${esc(x.dsbp || x.attr)} (${x.attr})：${x.unique_values.length}</span>`).join("")}</div>`;
+      if (rec.needed && b) {
+        body += `<div class="rec-box"><div class="rec-main">💡 <span>推荐在 DSBP 中修改</span><span class="big">${esc(b.dsbp || b.attr)}</span><span class="status-line">(${b.attr})</span>
+          <span class="cur mono">${esc(b.current || "(空)")}</span> → <span class="chip best mono" data-v="${esc(b.value)}" title="点击复制">${esc(b.value)}</span>
+          <span class="status-line">同 Brand + ${esc(r.seg)} 有 ${b.seg_usage} 个 SKU 使用该值</span></div>
+          ${b.alternatives.length ? `<div class="legend">其他可选：${b.alternatives.map(v => `<span class="chip mono" data-v="${esc(v)}">${esc(v)}</span>`).join("")}</div>` : ""}${attrStats}</div>`;
+      } else if (rec.needed) {
+        body += `<div class="rec-box none"><b>无法只修改一个属性完成去重</b>，需要同时修改两个及以上属性，请参考下面的完整清单。${attrStats}</div>`;
+      }
+    }
+    if (r.suggestion) {
+      const total = r.suggestion.reduce((n, a) => n + a.values.length, 0), so = state.sugg.has(r.i);
+      const best = r.rec?.best;
+      body += `<div class="sec-title">MD Suggestion 完整清单 <span class="badge">${total} 个可选值</span><button class="linkbtn" data-sugg="${r.i}">${so ? "收起" : "展开"}</button></div>`;
+      if (so) body += `<div class="legend"><span class="chip best">推荐</span><span class="chip">改成此值后组合唯一</span><span class="chip dupv">改成此值后组合仍重复</span><span>（点击任一值可复制）</span></div><div class="sugg-box">` + r.suggestion.map(a => {
+        const key = `${r.i}-${a.attr}`, more = state.chips.has(key), uniq = new Set(a.unique);
+        const ordered = [...a.values.filter(v => uniq.has(v)), ...a.values.filter(v => !uniq.has(v))];
+        const vals = more ? ordered : ordered.slice(0, CHIP_LIMIT);
+        const chips = a.excluded ? `按规则不建议修改（${esc(r.seg) || "非 SHAMPOO/HAIRTREAT"} 不改 ${a.attr}）`
+          : ordered.length ? vals.map(v => `<span class="chip mono ${best && best.attr === a.attr && best.value === v ? "best" : uniq.has(v) ? "" : "dupv"}" data-v="${esc(v)}" title="${uniq.has(v) ? "改成此值后组合唯一" : "改成此值后组合仍重复"}，点击复制">${esc(v)}</span>`).join("") +
+            (ordered.length > CHIP_LIMIT ? `<span class="chip more" data-more="${key}">${more ? "收起" : `+${ordered.length - CHIP_LIMIT} 更多`}</span>` : "")
+          : `<span class="status-line">无可建议值</span>`;
+        return `<div class="attr ${a.excluded ? "excluded" : ""}"><div class="name"><b>${esc(a.dsbp || "—")}</b><span>${a.attr}${a.excluded ? "" : `<span class="count">· ${a.values.length} 个（唯一 ${a.unique.length}）</span>`}</span></div>
+          <div><span class="cur mono ${a.current ? "" : "blank"}">${esc(a.current || "(空)")}</span></div><div class="chips">${chips}</div></div>`;
+      }).join("") + `</div>`;
+    }
+    const nFail = r.checks.filter(c => c.level === "fail").length, nWarn = r.checks.filter(c => c.level === "warn").length;
+    return `<div class="sku ${r.status} ${open ? "" : "collapsed"}" data-i="${r.i}">
+      <div class="sku-head"><span class="status ${r.status}">${r.status}</span><span class="fpc mono">${esc(r.fpc || "(无 FPC)")}</span><span class="desc">${esc(r.description)}</span>
+        <div class="spacer"></div>
+        ${nFail ? `<span class="badge bad">${nFail} 项不通过</span>` : ""}${nWarn ? `<span class="badge warn">${nWarn} 项需确认</span>` : ""}
+        <span class="badge ${r.type}">${esc(r.type_label)}</span>${r.po ? `<span class="badge">PO <span class="mono">${esc(r.po)}</span></span>` : ""}<span class="badge">${esc(r.brand)}</span></div>
+      <div class="sku-body">${body}</div></div>`;
+  }).join("");
+  $("#viewCheck").innerHTML = html || `<div class="empty-state">没有符合筛选条件的 FPC</div>`;
+}
+
+function changeRows() {
+  const s = q(), ft = $("#fType").value, by = rowByFpc();
+  return state.data.changes.filter(c => { const r = by[c["PI FPC"]]; return (!state.status || r?.status === state.status) && (!ft || r?.type === ft) && has(c, s); });
+}
+function suggRows() {
+  const s = q(), by = rowByFpc();
+  return state.data.suggestions.filter(c => { const r = by[c.FPC]; return (!state.status || r?.status === state.status) && has(c, s); });
+}
+function tableHtml(cols, data, cls = () => "", limit = 3000) {
+  return `<div class="status-line">共 ${data.length.toLocaleString()} 行${data.length > limit ? `（仅显示前 ${limit} 行，下载 Excel 查看全部）` : ""}</div>
+    <div class="tbl-wrap"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+    data.slice(0, limit).map(r => `<tr class="${cls(r)}">${cols.map(c => `<td>${esc(r[c])}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+}
+function renderChanges() {
+  const d = changeRows();
+  $("#viewChanges").innerHTML = d.length ? tableHtml(state.data.change_columns, d, r => r.Required === "Yes" ? "" : "opt")
+    : `<div class="ok-box">✓ 没有需要修改的 PI（只有 Soft / Hard Conversion 会生成修改清单）</div>`;
+}
+function recRows() {
+  const s = q(), by = rowByFpc();
+  return state.data.recommended.filter(c => { const r = by[c.FPC]; return (!state.status || r?.status === state.status) && has(c, s); });
+}
+function renderRec() {
+  const d = recRows();
+  $("#viewRec").innerHTML = d.length ? `<p class="hint" style="margin:0">按输入顺序处理：组合与本次输入中前面的 FPC 相同时需要修改（与 SKU Master 已有组合相同不影响）；先遵守原 KNIME 规则（组合 = Brand + Attribute4~7；SHAMPOO / HAIRTREAT 不改 Attribute6，其他不改 Attribute7），再按品类优先级推荐：SHAMPOO 为 CB3 → CB1，HAIRCOND / HAIRTREAT 为 CB3 → CB1 → CB4（都无法去重时再考虑其他可改属性），值取同 Brand + SegValue 中最常用的。</p>` +
+    tableHtml(state.data.recommended_columns, d, r => r["Combo Change Needed"] === "Yes" ? "" : "opt")
+    : `<div class="ok-box">没有 NI 行（推荐修改只对 NI 生成）</div>`;
+}
+function renderSugg() {
+  const d = suggRows();
+  $("#viewSugg").innerHTML = d.length ? tableHtml(state.data.suggestion_columns, d) : `<div class="ok-box">没有 MD Suggestion（只对 NI 生成）</div>`;
+}
+
+$$(".tabs button").forEach(b => b.onclick = () => { $$(".tabs button").forEach(x => x.classList.toggle("active", x === b)); state.tab = b.dataset.tab; renderView(); });
+$$("#fStatus button").forEach(b => b.onclick = () => { $$("#fStatus button").forEach(x => x.classList.toggle("active", x === b)); state.status = b.dataset.s; renderView(); });
+$("#fType").onchange = renderView;
+$("#search").addEventListener("input", () => { clearTimeout(renderView._t); renderView._t = setTimeout(renderView, 150); });
+
+$("#viewCheck").addEventListener("click", async e => {
+  const chip = e.target.closest(".chip");
+  if (chip?.dataset.more) { const k = chip.dataset.more; state.chips.has(k) ? state.chips.delete(k) : state.chips.add(k); return renderCheck(); }
+  if (chip?.dataset.v !== undefined) { await copyText(chip.dataset.v); return toast(`已复制：${chip.dataset.v}`); }
+  const sb = e.target.closest("[data-sugg]");
+  if (sb) { const i = +sb.dataset.sugg; state.sugg.has(i) ? state.sugg.delete(i) : state.sugg.add(i); return renderCheck(); }
+  const head = e.target.closest(".sku-head");
+  if (head) { const i = +head.parentElement.dataset.i; state.open.has(i) ? state.open.delete(i) : state.open.add(i); head.parentElement.classList.toggle("collapsed"); }
+});
+$("#btnExpand").onclick = () => {
+  const vis = visibleRows(), all = vis.every(r => state.open.has(r.i));
+  vis.forEach(r => all ? state.open.delete(r.i) : state.open.add(r.i)); renderCheck();
+};
+$("#btnCopy").onclick = async () => {
+  let text, n;
+  if (state.tab === "check") {
+    const d = visibleRows().map(r => ({ FPC: r.fpc, Description: r.description, Type: r.type_label, PO: r.po, "MD Check": r.status,
+      Fail: r.checks.filter(c => c.level === "fail").map(c => `${c.item}: ${c.detail}`).join("; "),
+      Warning: r.checks.filter(c => c.level === "warn").map(c => `${c.item}: ${c.detail}`).join("; ") }));
+    text = tsv(Object.keys(d[0] || { FPC: 1 }), d); n = d.length;
+  } else if (state.tab === "changes") { const d = changeRows(); text = tsv(state.data.change_columns, d); n = d.length; }
+  else if (state.tab === "rec") { const d = recRows(); text = tsv(state.data.recommended_columns, d); n = d.length; }
+  else { const d = suggRows(); text = tsv(state.data.suggestion_columns, d); n = d.length; }
+  await copyText(text); toast(`已复制 ${n} 行，可直接粘贴到 Excel`);
+};
+$("#btnExport").onclick = async () => {
+  const btn = $("#btnExport"); btn.disabled = true;
+  try {
+    const r = await (await api("/api/export", { ...payload(), open_file: $("#openAfter").checked })).json();
+    $("#exportInfo").innerHTML = `<div class="ok-box" style="margin:0 0 12px">✓ 已保存：<span class="mono">${esc(r.path)}</span>
+      <button class="linkbtn" data-open="${esc(r.path)}">打开文件</button> · <button class="linkbtn" data-open="${esc(r.folder)}">打开文件夹</button></div>`;
+    toast("已导出到输出文件夹");
+  } catch (e) { toast("导出失败：" + e.message); }
+  finally { btn.disabled = false; }
+};
+async function openPath(path) { try { await api("/api/open", { path }); } catch (e) { toast("打开失败：" + e.message); } }
+$("#exportInfo").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) openPath(b.dataset.open); });
+$("#openAfter").checked = localStorage.getItem("mdcheck_open") === "1";
+$("#openAfter").onchange = () => localStorage.setItem("mdcheck_open", $("#openAfter").checked ? "1" : "0");
+
+/* ---------- Settings ---------- */
+const openDrawer = o => { $("#drawer").classList.toggle("open", o); $("#drawerBg").classList.toggle("open", o); };
+$("#btnSettings").onclick = () => { refreshStatus(); openDrawer(true); };
+$("#btnCloseDrawer").onclick = $("#drawerBg").onclick = () => openDrawer(false);
+$("#attrMap").addEventListener("input", () => $("#attrMap")._dirty = true);
+async function saveSettings(body, msg) {
+  try { await api("/api/settings", body); toast(msg); $("#attrMap")._dirty = false; refreshStatus(); }
+  catch (e) { toast("失败：" + e.message); }
+}
+$("#btnSavePath").onclick = () => saveSettings({ master_path: $("#masterPath").value }, "SKU Master 路径已保存，正在加载…");
+$("#btnDefMaster").onclick = () => saveSettings({ master_path: "" }, "已恢复默认 SKU Master 路径");
+$("#btnSaveOut").onclick = () => saveSettings({ output_dir: $("#outputDir").value }, "输出文件夹已保存");
+$("#btnDefOut").onclick = () => saveSettings({ output_dir: "" }, "已恢复默认输出文件夹");
+$("#btnOpenOut").onclick = async () => { await saveSettings({ output_dir: $("#outputDir").value }, "输出文件夹已保存"); openPath($("#outputDir").value); };
+$("#btnReload").onclick = () => saveSettings({ reload: true }, "正在重新加载 SKU Master…");
+$("#btnSaveMap").onclick = () => saveSettings({ attr_map_text: $("#attrMap").value }, "映射已保存，重新运行后生效");
+
+$("#input").value = localStorage.getItem("mdcheck_input") || "";
+preview(); refreshStatus();
+</script>
+</body>
+</html>

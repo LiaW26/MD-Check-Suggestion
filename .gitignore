@@ -1,0 +1,10 @@
+# personal / generated files
+python_path.txt
+Output/
+__pycache__/
+*.pyc
+# never commit business data
+*.xlsx
+*.xlsm
+*.xls
+*.csv

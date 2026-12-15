@@ -1,0 +1,26 @@
+# MD Check
+
+本地网页小工具，用来校验新 FPC 的 Master Data（NI / Soft Conversion / Hard Conversion），并对 NI 给出 MD Suggestion 和推荐修改的 DSBP 属性。由 KNIME workflow「MD Check」改写而来。
+
+![流程图](flowchart.svg)
+
+## 快速开始
+1. 电脑上需要有 Python，并装好 `pandas`、`openpyxl`、`flask` 三个包（第一次运行时缺包会提示自动安装）。
+2. 下载或 fork 本仓库，双击 `run_md_check.bat`，浏览器会自动打开 `http://127.0.0.1:8765`。
+3. 第一次使用时，在 ⚙ 设置里填写自己电脑上 `SKU Master.xlsx` 的路径。
+
+详细说明见 [USER_GUIDE.md](USER_GUIDE.md)，包括数据准备、校验规则、推荐逻辑，以及其他 category 如何修改 Name in DSBP 映射。
+
+## 文件
+| 文件 | 说明 |
+|---|---|
+| `run_md_check.bat` | 启动程序 |
+| `md_check.py` | 校验和 MD Suggestion 逻辑 |
+| `md_check_web.py` / `md_check_web.html` | 网页后台 / 界面 |
+| `attribute_map.json` | Attribute → Name in DSBP 映射（默认 Hair Care） |
+| `USER_GUIDE.md` / `flowchart.svg` | 使用说明 / 流程图 |
+
+## 注意
+- 仓库里**不包含任何业务数据**（SKU Master、输入/输出 Excel 都在 `.gitignore` 中排除）。数据只在本机读取，程序只在本机运行。
+- 个人设置（SKU Master 路径、输出文件夹）保存在各自电脑的 `%APPDATA%\MDCheck\config.json`，不会上传。
+- 如果需要指定 Python，在程序文件夹新建 `python_path.txt`，写入 python.exe 的完整路径（该文件不会上传）。

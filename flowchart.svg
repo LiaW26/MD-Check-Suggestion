@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2030" viewBox="0 0 1600 2030">
+<defs><marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#475569"/></marker><marker id="ahb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2563eb"/></marker></defs>
+<rect width="1600" height="2030" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" fill="#111827" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">MD Check 小程序 流程图（Step 1 MD Check → Step 2 MD Suggestion）</text>
+<text x="30" y="70" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">图例：</text>
+<text x="72" y="70" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗ = FAIL</text>
+<text x="150" y="70" font-size="13" fill="#d97706" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">! = WARN（需确认）</text>
+<text x="290" y="70" font-size="13" fill="#6b7280" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">i = 仅参考</text>
+<text x="380" y="70" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">每个 FPC：有 ✗ → FAIL；只有 ! → WARN；否则 PASS</text>
+<rect x="15" y="90" width="1530" height="990" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="8 5"/>
+<text x="32" y="116" font-size="17" fill="#334155" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">Step 1：MD Check（所有新 FPC）</text>
+<rect x="500.0" y="120" width="560" height="46" rx="23" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="780" y="147.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">双击 run_md_check.bat → 浏览器自动打开网页</text>
+<rect x="500.0" y="190" width="560" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="780" y="217.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">后台读取 SKU Master（参照数据）和 Name in DSBP 映射</text>
+<rect x="500.0" y="260" width="560" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="780" y="287.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">① 粘贴新 FPC 数据（不带表头：从 FPC 列复制到 SU Factor 列）</text>
+<rect x="500.0" y="330" width="560" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="780" y="357.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">② 选择 Type（NI / Soft / Hard）；Conversion 填 PO（可批量粘贴 PO PI）</text>
+<rect x="500.0" y="400" width="560" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="780" y="427.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">③ 运行 MD Check：每个 FPC 逐行检查</text>
+<rect x="460.0" y="470" width="640" height="70" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="780" y="499.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">通用检查（所有 Type）</text>
+<text x="780" y="520.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗ FPC 为空 / 科学计数法 / 已存在于 SKU Master / 本次输入中重复</text>
+<polyline points="780,166 780,190" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="780,236 780,260" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="780,306 780,330" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="780,376 780,400" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="780,446 780,470" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="780,540 780,585" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polygon points="780,585.0 900.0,630 780,675.0 660.0,630" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="780" y="635.6" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Type？</text>
+<text x="800" y="568" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">未选择 Type → ✗ FAIL</text>
+<polyline points="660,630 270,630 270,720" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="470" y="620" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">NI</text>
+<polyline points="780,675 780,720" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="792" y="703" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">Soft Conversion</text>
+<polyline points="900,630 1290,630 1290,720" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="1095" y="620" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">Hard Conversion</text>
+<rect x="35.0" y="720" width="470" height="264" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="35.0" y="720" width="470" height="34" rx="8" fill="#2563eb"/>
+<rect x="35.0" y="746" width="470" height="8" fill="#2563eb"/>
+<text x="270" y="743" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">NI 检查（新品）</text>
+<text x="53.0" y="778" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="71.0" y="778" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">DFUKey 与 SKU Master 或本次 NI 重复</text>
+<text x="53.0" y="803" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="71.0" y="803" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">GTIN IT 与 SKU Master（G-TIN Code）或本次 NI 重复</text>
+<text x="53.0" y="828" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="71.0" y="828" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">GTIN IT 为科学计数法（数字已丢失）</text>
+<text x="53.0" y="853" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">!</text>
+<text x="71.0" y="853" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">DFUKey / GTIN IT 为空</text>
+<text x="53.0" y="878" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">!</text>
+<text x="71.0" y="878" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Brand 不在 SKU Master（无法给 MD 建议）</text>
+<text x="53.0" y="903" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="71.0" y="903" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Brand+Attribute4~7 组合与本次前面的 NI 相同</text>
+<text x="53.0" y="928" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">!</text>
+<text x="71.0" y="928" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">同上，但本 FPC 是第一个出现的（保留不改）</text>
+<text x="53.0" y="953" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">i</text>
+<text x="71.0" y="953" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">组合与 SKU Master 已有组合相同（不影响）</text>
+<text x="53.0" y="978" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">→</text>
+<text x="71.0" y="978" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">NI 行同时进入 Step 2：MD Suggestion（见下方）</text>
+<rect x="545.0" y="720" width="470" height="264" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<rect x="545.0" y="720" width="470" height="34" rx="8" fill="#7c3aed"/>
+<rect x="545.0" y="746" width="470" height="8" fill="#7c3aed"/>
+<text x="780" y="743" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">Soft Conversion 检查（PI 跟随 PO）</text>
+<text x="563.0" y="778" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="581.0" y="778" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">PO 未填 / PO 不在 SKU Master / PO = PI</text>
+<text x="563.0" y="803" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">!</text>
+<text x="581.0" y="803" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">同一个 PO 在本次输入中对应了多个 PI</text>
+<text x="563.0" y="828" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="581.0" y="828" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">DFUKey ≠ PO 的 DFUKey</text>
+<text x="563.0" y="853" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="581.0" y="853" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">GTIN IT ≠ PO 的 G-TIN Code（PO 没有则跳过）</text>
+<text x="563.0" y="878" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="581.0" y="878" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Category / Brand / Attribute1~12 / CSUInd ≠ PO</text>
+<text x="563.0" y="903" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">!</text>
+<text x="581.0" y="903" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Description 与 PO 相似度 &lt; 60%</text>
+<text x="563.0" y="928" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">→</text>
+<text x="581.0" y="928" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">不一致项 → PI 修改清单（当前值 → PO 值）</text>
+<rect x="1055.0" y="720" width="470" height="264" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
+<rect x="1055.0" y="720" width="470" height="34" rx="8" fill="#ea580c"/>
+<rect x="1055.0" y="746" width="470" height="8" fill="#ea580c"/>
+<text x="1290" y="743" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">Hard Conversion 检查</text>
+<text x="1073.0" y="778" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="1091.0" y="778" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">PO 未填 / PO 不在 SKU Master / PO = PI</text>
+<text x="1073.0" y="803" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">!</text>
+<text x="1091.0" y="803" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">同一个 PO 在本次输入中对应了多个 PI</text>
+<text x="1073.0" y="828" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="1091.0" y="828" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">DFUKey 已存在于 SKU Master（需要新 DFUKey）</text>
+<text x="1073.0" y="853" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">!</text>
+<text x="1091.0" y="853" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">DFUKey 为空</text>
+<text x="1073.0" y="878" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="1091.0" y="878" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">GTIN IT ≠ PO 的 G-TIN Code（PO 没有则跳过）</text>
+<text x="1073.0" y="903" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">✗</text>
+<text x="1091.0" y="903" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Category / Brand / CSUInd ≠ PO</text>
+<text x="1073.0" y="928" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">i</text>
+<text x="1091.0" y="928" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Attribute1~12 与 PO 不同（允许，仅列出参考）</text>
+<text x="1073.0" y="953" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">→</text>
+<text x="1091.0" y="953" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">不一致项 → PI 修改清单（当前值 → PO 值）</text>
+<polyline points="270,984 270,1020" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="780,984 780,1020" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="1290,984 1290,1020" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="110.0" y="1020" width="1340" height="46" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="780" y="1047.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">汇总每个 FPC 的状态：有 ✗ → FAIL；只有 ! → WARN；全部通过 → PASS</text>
+<rect x="15" y="1100" width="1530" height="810" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="8 5"/>
+<text x="32" y="1126" font-size="17" fill="#334155" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">Step 2：MD Suggestion（只对 NI）</text>
+<rect x="520.0" y="1140" width="520" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="780" y="1164.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">输入：所有 Type = NI 的行（来自 Step 1）</text>
+<polyline points="35,960 25,960 25,1160 520,1160" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ahb)"/>
+<polyline points="700,1180 700,1200 420,1200 420,1220" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="860,1180 860,1200 1110,1200 1110,1220" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="70.0" y="1220" width="700" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="420" y="1242.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">A. MD Suggestion 完整清单（原 KNIME 逻辑，每个 NI 单独计算）</text>
+<text x="420" y="1263.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">取 SKU Master 中同 Brand 的所有 SKU（Brand 不存在 → 无建议）</text>
+<rect x="70.0" y="1300" width="700" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="420" y="1327.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">Attribute4~7 各自的取值集合 → 四组取值做全组合（笛卡尔积）</text>
+<rect x="70.0" y="1370" width="700" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="420" y="1392.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">去掉 SKU Master 中已存在的组合</text>
+<text x="420" y="1413.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">在剩下『还不存在的组合』中出现过的值 = 候选值</text>
+<rect x="70.0" y="1450" width="700" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="420" y="1477.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">去掉该 NI 的当前值和空值</text>
+<rect x="70.0" y="1520" width="700" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="420" y="1542.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">按品类跳过一个属性（原 KNIME 规则）：</text>
+<text x="420" y="1563.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">SHAMPOO / HAIRTREAT 不改 Attribute6；其他（如 HAIRCOND）不改 Attribute7</text>
+<rect x="70.0" y="1600" width="700" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="420" y="1627.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">按（Attribute1 , AttributeN）在映射表中找到 Name in DSBP</text>
+<rect x="70.0" y="1670" width="700" height="60" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="420" y="1694.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">输出：MD Suggestion 完整清单（带 FPC，与原 KNIME 输出一致）</text>
+<text x="420" y="1715.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">+ Unique After Change（改后组合是否唯一）+ Recommended（★ 推荐值）</text>
+<polyline points="420,1276 420,1300" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="420,1346 420,1370" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="420,1426 420,1450" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="420,1496 420,1520" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="420,1576 420,1600" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="420,1646 420,1670" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="830.0" y="1220" width="560" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1110" y="1242.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">B. 推荐修改（按输入顺序，批次内去重）</text>
+<text x="1110" y="1263.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">按输入顺序取下一个 NI</text>
+<polyline points="1110,1276 1110,1290" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polygon points="1110,1290.0 1320.0,1345 1110,1400.0 900.0,1345" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="1110" y="1340.125" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">组合（Brand+Attribute4~7）与本次前面的 NI</text>
+<text x="1110" y="1358.975" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">或已推荐的新组合相同？</text>
+<polyline points="1320,1345 1470,1345 1470,1688 1390,1688" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="1330" y="1335" font-size="13" fill="#059669" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">否：不用改</text>
+<polyline points="1110,1400 1110,1425" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="1124" y="1417" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">是</text>
+<rect x="830.0" y="1425" width="560" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1110" y="1447.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">逐个尝试『只改一个属性』（跳过品类规则不改的属性）</text>
+<text x="1110" y="1468.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">新组合须：不在 SKU Master，也不与本次其他 NI 的组合相同</text>
+<rect x="830.0" y="1505" width="560" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1110" y="1527.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">推荐属性（按品类优先级）：SHAMPOO：CB3 → CB1</text>
+<text x="1110" y="1548.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">HAIRCOND / HAIRTREAT：CB3 → CB1 → CB4；都不行 → 可选值最多的属性</text>
+<rect x="830.0" y="1585" width="560" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1110" y="1607.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">推荐值：同 Brand + SegValue 在 SKU Master 中最常用的值</text>
+<text x="1110" y="1628.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">（只改一个属性无法去重 → 提示需要同时改多个属性）</text>
+<rect x="830.0" y="1665" width="560" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1110" y="1692.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">占用该 NI 的（修改后）组合，后面的 NI 不能再用</text>
+<polyline points="1110,1481 1110,1505" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="1110,1561 1110,1585" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="1110,1641 1110,1665" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="1110,1711 1110,1735" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polygon points="1110,1735.0 1260.0,1775 1110,1815.0 960.0,1775" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="1110" y="1779.9" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">还有下一个 NI？</text>
+<polyline points="960,1775 815,1775 815,1248 830,1248" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="890" y="1767" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">是</text>
+<polyline points="1110,1815 1110,1840" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="1124" y="1832" font-size="13" fill="#6b7280" text-anchor="start" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">否</text>
+<rect x="830.0" y="1840" width="560" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1110" y="1859.8" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">输出：NI 推荐修改清单（Recommended Change）</text>
+<text x="1110" y="1879.3" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">卡片上显示：推荐修改 DSBP 的属性、当前值 → 推荐值</text>
+<rect x="130.0" y="1940" width="1300" height="60" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="780" y="1964.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, Segoe UI, sans-serif">结果页：MD Check 结果 ｜ PI 修改清单 ｜ NI 推荐修改 ｜ MD Suggestion 完整清单（可复制到 Excel）</text>
+<text x="780" y="1985.4" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal" font-family="Microsoft YaHei, Segoe UI, sans-serif">导出 Excel 到输出文件夹：MD Check / Check Details / PI Changes / Recommended Change (NI) / MD Suggestion (NI)</text>
+<polyline points="420,1730 420,1940" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="1110,1890 1110,1940" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+<polyline points="1450,1043 1575,1043 1575,1970 1430,1970" fill="none" stroke="#475569" stroke-width="1.6"  marker-end="url(#ah)"/>
+</svg>

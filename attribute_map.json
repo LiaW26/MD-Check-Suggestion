@@ -1,0 +1,77 @@
+[
+  {
+    "Type": "SHAMPOO",
+    "Attribute": "Attribute3",
+    "Name in DSBP": "FORM_GLOBL"
+  },
+  {
+    "Type": "SHAMPOO",
+    "Attribute": "Attribute4",
+    "Name in DSBP": "CB2"
+  },
+  {
+    "Type": "SHAMPOO",
+    "Attribute": "Attribute5",
+    "Name in DSBP": "CB3"
+  },
+  {
+    "Type": "SHAMPOO",
+    "Attribute": "Attribute6",
+    "Name in DSBP": "VERSION"
+  },
+  {
+    "Type": "SHAMPOO",
+    "Attribute": "Attribute7",
+    "Name in DSBP": "PRIM_PK_TP"
+  },
+  {
+    "Type": "HAIRCOND",
+    "Attribute": "Attribute3",
+    "Name in DSBP": "CB4"
+  },
+  {
+    "Type": "HAIRCOND",
+    "Attribute": "Attribute4",
+    "Name in DSBP": "CB1"
+  },
+  {
+    "Type": "HAIRCOND",
+    "Attribute": "Attribute5",
+    "Name in DSBP": "VERSION"
+  },
+  {
+    "Type": "HAIRCOND",
+    "Attribute": "Attribute6",
+    "Name in DSBP": "CB3"
+  },
+  {
+    "Type": "HAIRCOND",
+    "Attribute": "Attribute7",
+    "Name in DSBP": "PRIM_PK_TP"
+  },
+  {
+    "Type": "HAIRTREAT",
+    "Attribute": "Attribute3",
+    "Name in DSBP": "CB4"
+  },
+  {
+    "Type": "HAIRTREAT",
+    "Attribute": "Attribute4",
+    "Name in DSBP": "CB1"
+  },
+  {
+    "Type": "HAIRTREAT",
+    "Attribute": "Attribute5",
+    "Name in DSBP": "VERSION"
+  },
+  {
+    "Type": "HAIRTREAT",
+    "Attribute": "Attribute6",
+    "Name in DSBP": "CB3"
+  },
+  {
+    "Type": "HAIRTREAT",
+    "Attribute": "Attribute7",
+    "Name in DSBP": "PRIM_PK_TP"
+  }
+]
