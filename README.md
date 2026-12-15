@@ -11,6 +11,23 @@
 
 详细说明见 [USER_GUIDE.md](USER_GUIDE.md)，包括数据准备、校验规则、推荐逻辑，以及其他 category 如何修改 Name in DSBP 映射。
 
+## 其他 category 如何复制到本地使用
+| 需求 | 做法 |
+|---|---|
+| 只使用，不改规则 | 本页绿色按钮 **Code → Download ZIP**，解压后双击 `run_md_check.bat` |
+| 要改成自己 category 的映射 / 规则 | **Fork** 本仓库 → `git clone` 自己的 fork 到本地 → 在网页 ⚙ 设置里改 SKU Master 路径和 Name in DSBP 映射 → `git commit` / `git push` 保存到自己的 fork |
+
+Fork + Clone 的快速命令（把地址换成你自己的 fork）：
+```
+cd "C:\Users\<你的用户名>\Desktop"
+git clone https://github.com/<你的账号或组织>/<你的fork名>.git "MD Check Tool"
+cd "MD Check Tool"
+.\run_md_check.bat
+```
+- 原仓库有更新时：在自己 fork 的页面点 **Sync fork**，再在本地运行 `git pull`。
+- 提示 `detected dubious ownership` 时，按提示运行一次 `git config --global --add safe.directory "<你的文件夹路径>"`。
+- 完整步骤（含首次设置、修改映射、同步更新）见 [USER_GUIDE.md](USER_GUIDE.md) 第 8、9 节。
+
 ## 文件
 | 文件 | 说明 |
 |---|---|
